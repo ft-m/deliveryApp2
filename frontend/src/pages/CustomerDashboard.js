@@ -69,17 +69,22 @@ function CustomerHome() {
       return;
     }
     try {
+      const orderValue = newTicket.order && newTicket.order.trim() ? parseInt(newTicket.order, 10) : null;
       await api.post('/support/tickets/create/', {
         subject: newTicket.subject,
         description: newTicket.description,
-        order: newTicket.order || null,
+        order: orderValue,
       });
       setNewTicket({ subject: '', description: '', order: '' });
       fetchTickets();
       showToast('Το αίτημα υποβλήθηκε', 'success');
     } catch (error) {
       console.error('Error creating ticket:', error.response?.data || error.message);
-      showToast('Σφάλμα: ' + JSON.stringify(error.response?.data || error.message), 'error');
+      const errorMsg = error.response?.data ? 
+        (typeof error.response.data === 'string' ? error.response.data : 
+         Object.entries(error.response.data).map(([k,v]) => `${k}: ${Array.isArray(v) ? v.join(', ') : v}`).join(' | ')) 
+        : error.message;
+      showToast('Σφάλμα: ' + errorMsg, 'error');
     }
   };
 
@@ -95,7 +100,11 @@ function CustomerHome() {
       fetchTickets();
     } catch (error) {
       console.error('Error sending message:', error.response?.data || error.message);
-      showToast('Σφάλμα: ' + JSON.stringify(error.response?.data || error.message), 'error');
+      const errorMsg = error.response?.data ? 
+        (typeof error.response.data === 'string' ? error.response.data : 
+         Object.entries(error.response.data).map(([k,v]) => `${k}: ${Array.isArray(v) ? v.join(', ') : v}`).join(' | ')) 
+        : error.message;
+      showToast('Σφάλμα: ' + errorMsg, 'error');
     }
   };
 
@@ -193,7 +202,11 @@ function CustomerHome() {
                         setMessageInputs((prev) => ({ ...prev, [`review_${order.id}`]: { rating: 5, comment: '' } }));
                       } catch (error) {
                         console.error('Review error:', error.response?.data || error.message);
-                        showToast('Σφάλμα: ' + JSON.stringify(error.response?.data || error.message), 'error');
+                        const errorMsg = error.response?.data ? 
+                          (typeof error.response.data === 'string' ? error.response.data : 
+                           Object.entries(error.response.data).map(([k,v]) => `${k}: ${Array.isArray(v) ? v.join(', ') : v}`).join(' | ')) 
+                          : error.message;
+                        showToast('Σφάλμα: ' + errorMsg, 'error');
                       }
                     }}
                   >
@@ -223,13 +236,18 @@ function CustomerHome() {
           onChange={(e) => setNewTicket({ ...newTicket, description: e.target.value })}
           style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #ccc', marginBottom: '8px' }}
         />
-        <input
-          type="number"
-          placeholder="ID παραγγελίας (προαιρετικό)"
+        <select
           value={newTicket.order}
           onChange={(e) => setNewTicket({ ...newTicket, order: e.target.value })}
           style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #ccc', marginBottom: '8px' }}
-        />
+        >
+          <option value="">-- Επιλέξτε παραγγελία (προαιρετικό) --</option>
+          {orders.map((order) => (
+            <option key={order.id} value={order.id}>
+              Παραγγελία #{order.id} - {order.restaurant_name} (€{order.total})
+            </option>
+          ))}
+        </select>
         <button className="btn btn-success" onClick={handleCreateTicket}>Υποβολή</button>
       </div>
 

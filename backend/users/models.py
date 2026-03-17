@@ -24,6 +24,12 @@ class User(AbstractUser):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     
+    def save(self, *args, **kwargs):
+        # Automatically set role to ADMIN for superusers
+        if self.is_superuser and self.role == self.UserRole.CUSTOMER:
+            self.role = self.UserRole.ADMIN
+        super().save(*args, **kwargs)
+    
     def __str__(self):
         return f"{self.username} ({self.role})"
 

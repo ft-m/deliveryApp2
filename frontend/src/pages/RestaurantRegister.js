@@ -34,7 +34,7 @@ function RestaurantRegister() {
     if (result.success) {
       navigate('/restaurant');
     } else {
-      setError(JSON.stringify(result.error));
+      setError(result.error);
     }
   };
 

@@ -33,7 +33,7 @@ function DeliveryManRegister() {
     if (result.success) {
       navigate('/delivery');
     } else {
-      setError(JSON.stringify(result.error));
+      setError(result.error);
     }
   };
 

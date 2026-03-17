@@ -15,6 +15,33 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
+  const formatApiError = (error, fallbackMessage) => {
+    const data = error?.response?.data;
+
+    if (!data) {
+      return fallbackMessage;
+    }
+
+    if (typeof data === 'string') {
+      return data;
+    }
+
+    if (data.detail) {
+      return data.detail;
+    }
+
+    const messages = [];
+    Object.entries(data).forEach(([field, value]) => {
+      if (Array.isArray(value)) {
+        messages.push(`${field}: ${value.join(', ')}`);
+      } else if (typeof value === 'string') {
+        messages.push(`${field}: ${value}`);
+      }
+    });
+
+    return messages.length ? messages.join(' | ') : fallbackMessage;
+  };
+
   useEffect(() => {
     const storedUser = localStorage.getItem('user');
     if (storedUser && storedUser !== 'undefined') {
@@ -30,7 +57,7 @@ export const AuthProvider = ({ children }) => {
 
   const login = async (username, password) => {
     try {
-      const response = await api.post('/users/login/', { username, password });
+      const response = await api.post('users/login/', { username, password });
       const { access, refresh, user: userData } = response.data;
 
       localStorage.setItem('access_token', access);
@@ -42,7 +69,7 @@ export const AuthProvider = ({ children }) => {
     } catch (error) {
       return {
         success: false,
-        error: error.response?.data?.detail || 'Login failed',
+        error: formatApiError(error, 'Login failed'),
       };
     }
   };
@@ -56,7 +83,7 @@ export const AuthProvider = ({ children }) => {
 
   const register = async (userData, role) => {
     try {
-      const endpoint = `/users/register/${role}/`;
+      const endpoint = `users/register/${role}/`;
       const response = await api.post(endpoint, userData);
       const { access, refresh, user: newUser } = response.data;
 
@@ -69,7 +96,7 @@ export const AuthProvider = ({ children }) => {
     } catch (error) {
       return {
         success: false,
-        error: error.response?.data || 'Registration failed',
+        error: formatApiError(error, 'Registration failed'),
       };
     }
   };

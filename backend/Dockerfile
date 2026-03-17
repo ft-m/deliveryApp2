@@ -3,4 +3,5 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install -r requirements.txt
 COPY . .
-CMD ["gunicorn", "app:app", "--bind", "0.0.0.0:10000"]
+ENV PORT=8000
+CMD ["sh", "-c", "gunicorn delivery_project.wsgi:application --bind 0.0.0.0:${PORT}"]

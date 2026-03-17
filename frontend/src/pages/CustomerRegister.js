@@ -34,7 +34,7 @@ function CustomerRegister() {
     if (result.success) {
       navigate('/customer');
     } else {
-      setError(JSON.stringify(result.error));
+      setError(result.error);
     }
   };
 
